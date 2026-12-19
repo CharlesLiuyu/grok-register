@@ -718,3 +718,28 @@ groups:
         labels:
           severity: critical
 ```
+
+
+## Multi-Tenant
+
+grok-register supports true multi-tenancy — three isolation modes:
+
+| Mode | Data Isolation | Cost | Use Case |
+|------|---------------|------|----------|
+| **Shared DB** | Row-level (`tenant_id`) | Lowest | SaaS MVP |
+| Schema-per-tenant | Separate Postgres schema | Medium | Most SaaS |
+| DB-per-tenant | Separate database | Highest | Enterprise onboarding |
+
+### Configure
+```yaml
+repo:
+  multi-tenant:
+    enabled: true
+    mode: schema  # shared | schema | database
+```
+
+### Automatic Tenant Resolution
+1. `X-Tenant-Id` HTTP header
+2. JWT `tenant` claim (if authenticated)
+3. Subdomain (`acme.grok-register.example.com` → tenant `acme`)
+4. Default tenant (if no resolution)
